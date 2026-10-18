@@ -149,13 +149,22 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private bool _isDownloadingUpdate;
 
     [ObservableProperty]
+    private bool _isCheckingForUpdates;
+
+    [ObservableProperty]
     private int _updateDownloadProgressPercent;
 
     [ObservableProperty]
     private string _updateActionButtonText = "DOWNLOAD & INSTALL";
 
+    [ObservableProperty]
+    private string _updateCheckStatusText = "Up to date";
+
     private AvailableUpdateInfo? _availableUpdateInfo;
+    public string CurrentVersionText { get; } = $"v{UpdateCheckService.GetCurrentVersionString()}";
     public bool CanDownloadAndInstallUpdate => !IsDownloadingUpdate;
+    public bool CanManualCheckForUpdates => !IsCheckingForUpdates && !IsDownloadingUpdate;
+    public string CheckForUpdatesButtonText => IsCheckingForUpdates ? "CHECKING..." : "CHECK FOR UPDATES";
 
     [ObservableProperty]
     private StatusLevel _engineStatusLevel = StatusLevel.Ok;
@@ -372,7 +381,16 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     partial void OnIsDownloadingUpdateChanged(bool value)
     {
         OnPropertyChanged(nameof(CanDownloadAndInstallUpdate));
+        OnPropertyChanged(nameof(CanManualCheckForUpdates));
         DownloadAndInstallUpdateCommand.NotifyCanExecuteChanged();
+        ManualCheckForUpdatesCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnIsCheckingForUpdatesChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanManualCheckForUpdates));
+        OnPropertyChanged(nameof(CheckForUpdatesButtonText));
+        ManualCheckForUpdatesCommand.NotifyCanExecuteChanged();
     }
 
     public async Task CheckForUpdatesAsync()
@@ -387,6 +405,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             {
                 _availableUpdateInfo = updateInfo;
                 UpdateNotificationText = $"UPDATE AVAILABLE — VERSION {updateInfo.Version} IS READY";
+                UpdateCheckStatusText = $"Update available: v{updateInfo.Version}";
                 UpdateActionButtonText = "DOWNLOAD & INSTALL";
                 IsUpdateAvailable = true;
             });
@@ -397,6 +416,51 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         catch (Exception)
         {
             // Update checks are best-effort and should not interfere with startup.
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanManualCheckForUpdates))]
+    private async Task ManualCheckForUpdatesAsync()
+    {
+        if (IsCheckingForUpdates || IsDownloadingUpdate)
+            return;
+
+        IsCheckingForUpdates = true;
+        UpdateCheckStatusText = "Checking for updates...";
+        StatusMessage = "CHECKING FOR UPDATES...";
+
+        try
+        {
+            var updateInfo = await _updateCheckService.GetAvailableUpdateAsync(_updateCheckCts.Token);
+            if (_updateCheckCts.IsCancellationRequested)
+                return;
+
+            if (updateInfo != null)
+            {
+                _availableUpdateInfo = updateInfo;
+                UpdateNotificationText = $"UPDATE AVAILABLE — VERSION {updateInfo.Version} IS READY";
+                UpdateCheckStatusText = $"Update available: v{updateInfo.Version}";
+                UpdateActionButtonText = "DOWNLOAD & INSTALL";
+                IsUpdateAvailable = true;
+                StatusMessage = $"UPDATE AVAILABLE: v{updateInfo.Version}";
+            }
+            else
+            {
+                UpdateCheckStatusText = $"You are on the latest version ({CurrentVersionText})";
+                StatusMessage = $"TOMATOMIX {CurrentVersionText.ToUpperInvariant()} IS UP TO DATE";
+            }
+        }
+        catch (OperationCanceledException) when (_updateCheckCts.IsCancellationRequested)
+        {
+        }
+        catch (Exception)
+        {
+            UpdateCheckStatusText = "Could not check for updates";
+            StatusMessage = "UPDATE CHECK FAILED — CHECK INTERNET CONNECTION";
+        }
+        finally
+        {
+            IsCheckingForUpdates = false;
         }
     }
 

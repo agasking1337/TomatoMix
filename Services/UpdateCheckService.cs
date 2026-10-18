@@ -28,14 +28,21 @@ public sealed class UpdateCheckService
         Timeout = TimeSpan.FromMinutes(10)
     };
 
-    public async Task<AvailableUpdateInfo?> GetAvailableUpdateAsync(CancellationToken cancellationToken)
+    public static string GetCurrentVersionString()
     {
         var assembly = Assembly.GetEntryAssembly() ?? typeof(UpdateCheckService).Assembly;
         var currentVersionText =
             assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
             ?? assembly.GetName().Version?.ToString();
 
-        if (!TryParseVersion(currentVersionText, out var currentVersion))
+        return TryParseVersion(currentVersionText, out var currentVersion)
+            ? currentVersion.ToString()
+            : "1.0.0";
+    }
+
+    public async Task<AvailableUpdateInfo?> GetAvailableUpdateAsync(CancellationToken cancellationToken)
+    {
+        if (!TryParseVersion(GetCurrentVersionString(), out var currentVersion))
             return null;
 
         using var request = new HttpRequestMessage(HttpMethod.Get, LatestReleaseApiUrl);

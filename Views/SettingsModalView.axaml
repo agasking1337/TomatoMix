@@ -333,6 +333,67 @@
                             </StackPanel>
                         </Border>
 
+                        <Border Background="{DynamicResource TokenSurfaceRaised}"
+                                BorderBrush="{DynamicResource TokenBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="14">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <TextBlock Text="UPDATES &amp; VERSION"
+                                                       FontSize="10"
+                                                       FontWeight="Medium"
+                                                       LetterSpacing="0.6"
+                                                       Foreground="{DynamicResource TokenTextMuted}"
+                                                       VerticalAlignment="Center" />
+                                            <Border Background="{DynamicResource TokenSurfaceInset}"
+                                                    BorderBrush="{DynamicResource TokenBorderStrong}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="4"
+                                                    Padding="6,1"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding CurrentVersionText}"
+                                                           FontSize="9"
+                                                           FontWeight="Medium"
+                                                           Foreground="{DynamicResource TokenText}"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding UpdateCheckStatusText}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource TokenTextMuted}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <Button Classes="accent-btn"
+                                                IsVisible="{Binding IsUpdateAvailable}"
+                                                Command="{Binding DownloadAndInstallUpdateCommand}"
+                                                Height="30"
+                                                Padding="12,0"
+                                                VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <theme:ThemeIcon Icon="Download" Width="12" Height="12" Foreground="{DynamicResource TokenAccentFg}" />
+                                                <TextBlock Text="{Binding UpdateActionButtonText}" FontSize="10" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Classes="sonar-btn"
+                                                Command="{Binding ManualCheckForUpdatesCommand}"
+                                                Height="30"
+                                                Padding="12,0"
+                                                VerticalAlignment="Center"
+                                                ToolTip.Tip="Check GitHub Releases for a newer version of TomatoMix">
+                                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <theme:ThemeIcon Icon="Refresh" Width="12" Height="12" />
+                                                <TextBlock Text="{Binding CheckForUpdatesButtonText}" FontSize="10" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
                         <Grid ColumnDefinitions="*,Auto">
                             <Button Grid.Column="0"
                                     Classes="accent-btn"
