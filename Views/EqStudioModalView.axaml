@@ -141,14 +141,17 @@
 
                                 <Button Classes="accent-btn"
                                         Command="{Binding SaveCurrentEqProfileCommand}"
+                                        Width="30"
                                         Height="30"
-                                        Padding="12,0"
+                                        Padding="0"
                                         VerticalAlignment="Center"
                                         ToolTip.Tip="Save current 10-band curve as a reusable profile (.eqprofile.json)">
-                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                        <theme:ThemeIcon Icon="Check" Width="11" Height="11" Foreground="{DynamicResource TokenAccentFg}" VerticalAlignment="Center" />
-                                        <TextBlock Text="SAVE PROFILE" FontSize="10" FontWeight="Medium" VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <theme:ThemeIcon Icon="Check"
+                                                     Width="13"
+                                                     Height="13"
+                                                     Foreground="{DynamicResource TokenAccentFg}"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center" />
                                 </Button>
 
                                 <Button Classes="sonar-btn"
@@ -166,14 +169,17 @@
 
                                 <Button Classes="sonar-btn"
                                         Command="{Binding OpenEqProfilesFolderCommand}"
+                                        Width="30"
                                         Height="30"
-                                        Padding="10,0"
+                                        Padding="0"
                                         VerticalAlignment="Center"
                                         ToolTip.Tip="Open saved .eqprofile.json files folder in Windows Explorer">
-                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                        <theme:ThemeIcon Icon="Folder" Width="11" Height="11" Foreground="{DynamicResource TokenTextMuted}" VerticalAlignment="Center" />
-                                        <TextBlock Text="PROFILES DIR" FontSize="10" FontWeight="Normal" VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <theme:ThemeIcon Icon="Folder"
+                                                     Width="13"
+                                                     Height="13"
+                                                     Foreground="{DynamicResource TokenTextMuted}"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center" />
                                 </Button>
                             </StackPanel>
                         </StackPanel>
