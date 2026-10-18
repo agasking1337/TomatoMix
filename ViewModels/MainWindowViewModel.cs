@@ -146,6 +146,18 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private string _updateNotificationText = string.Empty;
 
     [ObservableProperty]
+    private bool _isDownloadingUpdate;
+
+    [ObservableProperty]
+    private int _updateDownloadProgressPercent;
+
+    [ObservableProperty]
+    private string _updateActionButtonText = "DOWNLOAD & INSTALL";
+
+    private AvailableUpdateInfo? _availableUpdateInfo;
+    public bool CanDownloadAndInstallUpdate => !IsDownloadingUpdate;
+
+    [ObservableProperty]
     private StatusLevel _engineStatusLevel = StatusLevel.Ok;
 
     [ObservableProperty]
@@ -357,17 +369,25 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         RequestExitApplication?.Invoke();
     }
 
+    partial void OnIsDownloadingUpdateChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanDownloadAndInstallUpdate));
+        DownloadAndInstallUpdateCommand.NotifyCanExecuteChanged();
+    }
+
     public async Task CheckForUpdatesAsync()
     {
         try
         {
-            var availableVersion = await _updateCheckService.GetAvailableVersionAsync(_updateCheckCts.Token);
-            if (availableVersion == null || _updateCheckCts.IsCancellationRequested)
+            var updateInfo = await _updateCheckService.GetAvailableUpdateAsync(_updateCheckCts.Token);
+            if (updateInfo == null || _updateCheckCts.IsCancellationRequested)
                 return;
 
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
-                UpdateNotificationText = $"UPDATE AVAILABLE - VERSION {availableVersion} IS READY";
+                _availableUpdateInfo = updateInfo;
+                UpdateNotificationText = $"UPDATE AVAILABLE — VERSION {updateInfo.Version} IS READY";
+                UpdateActionButtonText = "DOWNLOAD & INSTALL";
                 IsUpdateAvailable = true;
             });
         }
@@ -380,12 +400,87 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
+    [RelayCommand(CanExecute = nameof(CanDownloadAndInstallUpdate))]
+    private async Task DownloadAndInstallUpdateAsync()
+    {
+        if (IsDownloadingUpdate)
+            return;
+
+        if (_availableUpdateInfo == null)
+        {
+            OpenLatestRelease();
+            return;
+        }
+
+        string? downloadUrl = UpdateCheckService.ResolvePreferredDownloadUrl(_availableUpdateInfo, out bool useMsiInstaller);
+        if (string.IsNullOrWhiteSpace(downloadUrl))
+        {
+            OpenLatestRelease();
+            return;
+        }
+
+        IsDownloadingUpdate = true;
+        UpdateDownloadProgressPercent = 0;
+        UpdateActionButtonText = "DOWNLOADING 0%";
+        UpdateNotificationText = $"DOWNLOADING TOMATOMIX v{_availableUpdateInfo.Version}... 0%";
+        StatusMessage = $"DOWNLOADING UPDATE v{_availableUpdateInfo.Version} IN BACKGROUND...";
+
+        try
+        {
+            var progress = new Progress<int>(percent =>
+            {
+                UpdateDownloadProgressPercent = percent;
+                UpdateActionButtonText = $"DOWNLOADING {percent}%";
+                UpdateNotificationText = $"DOWNLOADING TOMATOMIX v{_availableUpdateInfo.Version}... {percent}%";
+            });
+
+            string downloadedFilePath = await _updateCheckService.DownloadUpdatePackageAsync(
+                downloadUrl,
+                _availableUpdateInfo.Version,
+                useMsiInstaller,
+                progress,
+                _updateCheckCts.Token);
+
+            UpdateActionButtonText = "INSTALLING...";
+            UpdateNotificationText = $"INSTALLING TOMATOMIX v{_availableUpdateInfo.Version} & RESTARTING...";
+            StatusMessage = $"APPLYING UPDATE v{_availableUpdateInfo.Version} — RESTARTING APPLICATION...";
+
+            await Task.Delay(250, _updateCheckCts.Token);
+
+            if (_updateCheckService.LaunchBackgroundInstaller(downloadedFilePath, useMsiInstaller))
+            {
+                FlushPersist();
+                RequestExitApplication?.Invoke();
+                return;
+            }
+
+            IsDownloadingUpdate = false;
+            UpdateActionButtonText = "RETRY UPDATE";
+            UpdateNotificationText = $"COULD NOT LAUNCH INSTALLER FOR v{_availableUpdateInfo.Version}";
+            StatusMessage = "UPDATE INSTALLER LAUNCH FAILED";
+        }
+        catch (OperationCanceledException) when (_updateCheckCts.IsCancellationRequested)
+        {
+            IsDownloadingUpdate = false;
+        }
+        catch (Exception)
+        {
+            IsDownloadingUpdate = false;
+            UpdateActionButtonText = "RETRY UPDATE";
+            UpdateNotificationText = $"UPDATE DOWNLOAD FAILED — VERSION {_availableUpdateInfo.Version}";
+            StatusMessage = "UPDATE DOWNLOAD FAILED — CHECK CONNECTION OR CLICK VIEW RELEASE";
+        }
+    }
+
     [RelayCommand]
     private void OpenLatestRelease()
     {
         try
         {
-            Process.Start(new ProcessStartInfo("https://github.com/agasking1337/TomatoMix/releases/latest")
+            string url = _availableUpdateInfo?.ReleaseHtmlUrl
+                ?? "https://github.com/agasking1337/TomatoMix/releases/latest";
+
+            Process.Start(new ProcessStartInfo(url)
             {
                 UseShellExecute = true
             });
@@ -399,6 +494,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void DismissUpdateNotification()
     {
+        if (IsDownloadingUpdate)
+            return;
+
         IsUpdateAvailable = false;
     }
 

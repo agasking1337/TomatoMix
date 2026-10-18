@@ -280,7 +280,7 @@
                 BorderBrush="{DynamicResource TokenAccent}"
                 BorderThickness="0,0,0,1"
                 Padding="18,8">
-            <Grid ColumnDefinitions="*,Auto,Auto">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto">
                 <TextBlock Text="{Binding UpdateNotificationText}"
                            FontSize="11"
                            FontWeight="Medium"
@@ -290,14 +290,21 @@
                            TextWrapping="Wrap" />
                 <Button Grid.Column="1"
                         Classes="accent-btn"
-                        Content="VIEW RELEASE"
-                        Command="{Binding OpenLatestReleaseCommand}"
+                        Content="{Binding UpdateActionButtonText}"
+                        Command="{Binding DownloadAndInstallUpdateCommand}"
                         Margin="0,0,8,0"
                         VerticalAlignment="Center" />
                 <Button Grid.Column="2"
                         Classes="sonar-btn"
+                        Content="VIEW RELEASE"
+                        Command="{Binding OpenLatestReleaseCommand}"
+                        Margin="0,0,8,0"
+                        VerticalAlignment="Center" />
+                <Button Grid.Column="3"
+                        Classes="sonar-btn"
                         Content="DISMISS"
                         Command="{Binding DismissUpdateNotificationCommand}"
+                        IsEnabled="{Binding CanDownloadAndInstallUpdate}"
                         VerticalAlignment="Center" />
             </Grid>
         </Border>
