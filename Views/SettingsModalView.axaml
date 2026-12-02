@@ -3,10 +3,13 @@
              xmlns:theme="using:TomatoMix.Theme"
              x:Class="TomatoMix.Views.SettingsModalView">
 
-    <Border IsVisible="{Binding IsSettingsPageOpen}"
+    <Border x:Name="SettingsBackdrop"
+            IsVisible="{Binding IsSettingsPageOpen}"
             Background="{DynamicResource TokenBackdrop}"
-            CornerRadius="10">
-        <Border MaxWidth="760"
+            CornerRadius="10"
+            PointerPressed="OnBackdropPointerPressed">
+        <Border KeyboardNavigation.TabNavigation="Cycle"
+                MaxWidth="760"
                 MaxHeight="690"
                 Margin="20"
                 VerticalAlignment="Center"
@@ -32,13 +35,14 @@
                                        VerticalAlignment="Center" />
                         </StackPanel>
                         <Button Grid.Column="1"
-                                Classes="sonar-btn"
+                                Classes="secondary-btn"
                                 Command="{Binding CloseSettingsPageCommand}"
                                 Width="30"
                                 Height="30"
                                 Padding="0"
                                 CornerRadius="15"
-                                ToolTip.Tip="Close settings">
+                                ToolTip.Tip="Close settings"
+                                AutomationProperties.Name="Close settings">
                             <theme:ThemeIcon Icon="Close" Width="12" Height="12" Foreground="{DynamicResource TokenTextMuted}" />
                         </Button>
                     </Grid>
@@ -62,9 +66,11 @@
                                         <theme:ThemeIcon Icon="{Binding ThemeToggleIcon}" Width="14" Height="14" Foreground="{DynamicResource TokenText}" />
                                         <TextBlock Text="Appearance" FontSize="12" Foreground="{DynamicResource TokenText}" VerticalAlignment="Center" />
                                     </StackPanel>
-                                    <Button Grid.Row="0" Grid.Column="1"
-                                            Classes="sonar-btn"
+                                    <Button x:Name="ThemeToggleButton"
+                                            Grid.Row="0" Grid.Column="1"
+                                            Classes="secondary-btn"
                                             Command="{Binding ToggleThemeCommand}"
+                                            AutomationProperties.Name="Toggle appearance theme"
                                             Height="30"
                                             Padding="12,0">
                                         <TextBlock Text="{Binding ThemeToggleLabel}" FontSize="10" VerticalAlignment="Center" />
@@ -75,7 +81,7 @@
                                                Foreground="{DynamicResource TokenTextMuted}"
                                                VerticalAlignment="Center" />
                                     <Button Grid.Row="1" Grid.Column="1"
-                                            Classes="sonar-btn"
+                                            Classes="secondary-btn"
                                             Command="{Binding RefreshDevicesAndSessionsCommand}"
                                             Height="30"
                                             Padding="12,0">
@@ -108,7 +114,7 @@
                                 <Grid ColumnDefinitions="*,8,*">
                                     <Button Grid.Column="0"
                                             Classes.accent-btn="{Binding IsChatMixGameTarget}"
-                                            Classes.sonar-btn="{Binding IsChatMixMediaTarget}"
+                                            Classes.secondary-btn="{Binding IsChatMixMediaTarget}"
                                             Command="{Binding SetChatMixTargetChannelCommand}"
                                             CommandParameter="game"
                                             HorizontalAlignment="Stretch"
@@ -122,7 +128,7 @@
                                     </Button>
                                     <Button Grid.Column="2"
                                             Classes.accent-btn="{Binding IsChatMixMediaTarget}"
-                                            Classes.sonar-btn="{Binding IsChatMixGameTarget}"
+                                            Classes.secondary-btn="{Binding IsChatMixGameTarget}"
                                             Command="{Binding SetChatMixTargetChannelCommand}"
                                             CommandParameter="media"
                                             HorizontalAlignment="Stretch"
@@ -157,13 +163,13 @@
                                                    TextWrapping="Wrap" />
                                     </StackPanel>
                                     <Button Grid.Column="1"
-                                            Classes="sonar-btn"
+                                            Classes="secondary-btn"
                                             Command="{Binding ResetDefaultKeybindsCommand}"
                                             Height="26"
                                             Padding="10,0"
                                             VerticalAlignment="Center"
                                             ToolTip.Tip="Restore default ChatMix keyboard shortcuts">
-                                        <TextBlock Text="RESET" FontSize="9" VerticalAlignment="Center" />
+                                        <TextBlock Text="RESET" FontSize="10" VerticalAlignment="Center" />
                                     </Button>
                                 </Grid>
 
@@ -176,7 +182,7 @@
                                                    VerticalAlignment="Center" />
                                         <Button Grid.Column="1"
                                                 Classes.accent-btn="{Binding IsRecordingToggleModeKeybind}"
-                                                Classes.sonar-btn="{Binding IsNotRecordingToggleModeKeybind}"
+                                                Classes.secondary-btn="{Binding IsNotRecordingToggleModeKeybind}"
                                                 Command="{Binding StartRecordingKeybindCommand}"
                                                 CommandParameter="toggle_mode"
                                                 MinWidth="116"
@@ -195,7 +201,7 @@
                                                    VerticalAlignment="Center" />
                                         <Button Grid.Column="1"
                                                 Classes.accent-btn="{Binding IsRecordingGameModeKeybind}"
-                                                Classes.sonar-btn="{Binding IsNotRecordingGameModeKeybind}"
+                                                Classes.secondary-btn="{Binding IsNotRecordingGameModeKeybind}"
                                                 Command="{Binding StartRecordingKeybindCommand}"
                                                 CommandParameter="game_mode"
                                                 MinWidth="116"
@@ -214,7 +220,7 @@
                                                    VerticalAlignment="Center" />
                                         <Button Grid.Column="1"
                                                 Classes.accent-btn="{Binding IsRecordingMediaModeKeybind}"
-                                                Classes.sonar-btn="{Binding IsNotRecordingMediaModeKeybind}"
+                                                Classes.secondary-btn="{Binding IsNotRecordingMediaModeKeybind}"
                                                 Command="{Binding StartRecordingKeybindCommand}"
                                                 CommandParameter="media_mode"
                                                 MinWidth="116"
@@ -233,7 +239,7 @@
                                                    VerticalAlignment="Center" />
                                         <Button Grid.Column="1"
                                                 Classes.accent-btn="{Binding IsRecordingToggleBiasKeybind}"
-                                                Classes.sonar-btn="{Binding IsNotRecordingToggleBiasKeybind}"
+                                                Classes.secondary-btn="{Binding IsNotRecordingToggleBiasKeybind}"
                                                 Command="{Binding StartRecordingKeybindCommand}"
                                                 CommandParameter="toggle_bias"
                                                 MinWidth="116"
@@ -269,9 +275,11 @@
                                          Height="8"
                                          Fill="{Binding ApoStatusBrush}"
                                          VerticalAlignment="Center"
-                                         Margin="12,0,0,0" />
+                                         Margin="12,0,0,0"
+                                         ToolTip.Tip="{Binding ApoStatusAccessibilityText}"
+                                         AutomationProperties.Name="{Binding ApoStatusAccessibilityText}" />
                                 <Button Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
-                                        Classes="sonar-btn"
+                                        Classes="secondary-btn"
                                         Command="{Binding OpenOrInstallEqualizerApoCommand}"
                                         HorizontalAlignment="Left"
                                         Height="30"
@@ -355,7 +363,7 @@
                                                     Padding="6,1"
                                                     VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding CurrentVersionText}"
-                                                           FontSize="9"
+                                                           FontSize="10"
                                                            FontWeight="Medium"
                                                            Foreground="{DynamicResource TokenText}"
                                                            VerticalAlignment="Center" />
@@ -378,7 +386,7 @@
                                                 <TextBlock Text="{Binding UpdateActionButtonText}" FontSize="10" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Classes="sonar-btn"
+                                        <Button Classes="secondary-btn"
                                                 Command="{Binding ManualCheckForUpdatesCommand}"
                                                 Height="30"
                                                 Padding="12,0"
@@ -406,7 +414,7 @@
                                 </StackPanel>
                             </Button>
                             <Button Grid.Column="1"
-                                    Classes="sonar-btn"
+                                    Classes="secondary-btn"
                                     Command="{Binding ExitApplicationCommand}"
                                     Height="34"
                                     Padding="12,0"

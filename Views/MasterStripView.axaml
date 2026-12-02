@@ -44,9 +44,11 @@
                                     <Ellipse Width="6"
                                              Height="6"
                                              Fill="{Binding MasterStatusBrush}"
-                                             VerticalAlignment="Center" />
+                                             VerticalAlignment="Center"
+                                             ToolTip.Tip="{Binding MasterStatusText}"
+                                             AutomationProperties.Name="{Binding MasterStatusText}" />
                                     <TextBlock Text="MAIN OUT"
-                                               FontSize="9"
+                                               FontSize="10"
                                                FontWeight="Normal"
                                                Foreground="{DynamicResource TokenTextMuted}"
                                                VerticalAlignment="Center" />
@@ -88,18 +90,17 @@
                           Background="Transparent"
                           ColumnDefinitions="*,Auto,Auto,*"
                           MinHeight="70"
-                          MaxHeight="200"
                           VerticalAlignment="Stretch"
                           HorizontalAlignment="Center"
                           ClipToBounds="True">
 
                         <!-- dB Scale Labels -->
                         <Grid Grid.Column="0" RowDefinitions="*,*,*,*,*" Margin="0,4,8,4" HorizontalAlignment="Right">
-                            <TextBlock Grid.Row="0" Text="100" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
-                            <TextBlock Grid.Row="1" Text="75" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
-                            <TextBlock Grid.Row="2" Text="50" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
-                            <TextBlock Grid.Row="3" Text="25" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
-                            <TextBlock Grid.Row="4" Text="0" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                            <TextBlock Grid.Row="0" Text="100" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="1" Text="75" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="2" Text="50" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="3" Text="25" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="4" Text="0" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
                         </Grid>
 
                         <!-- Vertical Fader Slider -->
@@ -110,7 +111,9 @@
                                 Value="{Binding MasterVolumePercent}"
                                 VerticalAlignment="Stretch"
                                 Foreground="{DynamicResource TokenAccent}"
-                                HorizontalAlignment="Center" />
+                                HorizontalAlignment="Center"
+                                ToolTip.Tip="Master volume"
+                                AutomationProperties.Name="Master volume" />
 
                         <!-- Responsive Live Vertical Peak VU Meter -->
                         <ProgressBar Grid.Column="2"
@@ -134,6 +137,7 @@
                     <StackPanel Grid.Row="2" Spacing="6" Margin="0,8,0,0">
                         <ToggleButton Classes="mute-toggle"
                                       IsChecked="{Binding IsMasterMuted}"
+                                      AutomationProperties.Name="Mute master"
                                       HorizontalAlignment="Stretch"
                                       Height="30">
                             <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -142,8 +146,9 @@
                             </StackPanel>
                         </ToggleButton>
 
-                        <Button Classes="sonar-btn"
+                        <Button Classes="secondary-btn"
                                 Command="{Binding ClearAllSolosCommand}"
+                                AutomationProperties.Name="Clear all solos"
                                 HorizontalAlignment="Stretch"
                                 Height="28">
                             <TextBlock Text="CLEAR ALL SOLOS" FontSize="10" FontWeight="Normal" VerticalAlignment="Center" />
@@ -168,6 +173,8 @@
                                LetterSpacing="0.5" />
                     <ComboBox ItemsSource="{Binding OutputDevices}"
                               SelectedItem="{Binding SelectedDevice}"
+                              ToolTip.Tip="Playback device"
+                              AutomationProperties.Name="Playback device"
                               HorizontalAlignment="Stretch"
                               Background="{DynamicResource TokenSurface}"
                               BorderBrush="{DynamicResource TokenBorder}"

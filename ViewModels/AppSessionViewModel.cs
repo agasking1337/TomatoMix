@@ -64,6 +64,8 @@ public partial class AppSessionViewModel : ObservableObject
             : StatusLevel.Unknown;
 
     public string VolumePercentText => $"{Math.Round(RelativeVolume):0}%";
+    public string VolumeAccessibilityName => $"{DisplayName} volume";
+    public string StatusAccessibilityName => $"{DisplayName} status: {SessionStatus}";
 
     public string Initials => string.IsNullOrWhiteSpace(DisplayName)
         ? "?"
@@ -176,6 +178,14 @@ public partial class AppSessionViewModel : ObservableObject
 
         _lastStatusLevel = current;
         StatusBrush = StatusMapping.ResolveStatusBrush(current);
+        OnPropertyChanged(nameof(StatusAccessibilityName));
+    }
+
+    partial void OnDisplayNameChanged(string value)
+    {
+        OnPropertyChanged(nameof(VolumeAccessibilityName));
+        OnPropertyChanged(nameof(StatusAccessibilityName));
+        OnPropertyChanged(nameof(Initials));
     }
 
     partial void OnRelativeVolumeChanged(double value)

@@ -46,7 +46,9 @@
                                         <Ellipse Width="6"
                                                  Height="6"
                                                  Fill="{Binding StatusBrush}"
-                                                 VerticalAlignment="Center" />
+                                                 VerticalAlignment="Center"
+                                                 ToolTip.Tip="{Binding StatusAccessibilityName}"
+                                                 AutomationProperties.Name="{Binding StatusAccessibilityName}" />
 
                                         <TextBlock Text="{Binding Name}"
                                                    IsVisible="{Binding !IsEditingName}"
@@ -57,8 +59,10 @@
                                                    TextTrimming="CharacterEllipsis"
                                                    VerticalAlignment="Center" />
 
-                                        <TextBox Text="{Binding Name}"
+                                        <TextBox Text="{Binding NameDraft}"
                                                  IsVisible="{Binding IsEditingName}"
+                                                 KeyDown="OnChannelNameKeyDown"
+                                                 LostFocus="OnChannelNameLostFocus"
                                                  MinWidth="70"
                                                  FontSize="12"
                                                  FontWeight="Normal"
@@ -71,9 +75,10 @@
 
                                     <!-- Rename / Delete Controls -->
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                        <Button Classes="sonar-btn"
+                                        <Button Classes="secondary-btn"
                                                 Command="{Binding ToggleEditNameCommand}"
                                                 ToolTip.Tip="Rename Channel"
+                                                AutomationProperties.Name="Rename channel"
                                                 Width="24"
                                                 Height="24"
                                                 Padding="0">
@@ -84,19 +89,30 @@
                                                              HorizontalAlignment="Center"
                                                              VerticalAlignment="Center" />
                                         </Button>
-                                        <Button Classes="sonar-btn"
+                                        <Button Classes="secondary-btn"
                                                 IsVisible="{Binding CanDelete}"
                                                 Command="{Binding DeleteChannelCommand}"
-                                                ToolTip.Tip="Delete Custom Channel"
-                                                Width="24"
+                                                ToolTip.Tip="{Binding DeleteButtonTooltip}"
+                                                AutomationProperties.Name="{Binding DeleteButtonTooltip}"
+                                                Width="36"
                                                 Height="24"
                                                 Padding="0">
-                                            <theme:ThemeIcon Icon="Trash"
-                                                             Width="11"
-                                                             Height="11"
-                                                             Foreground="{DynamicResource TokenStatusCritical}"
-                                                             HorizontalAlignment="Center"
-                                                             VerticalAlignment="Center" />
+                                            <Grid>
+                                                <theme:ThemeIcon Icon="Trash"
+                                                                 Width="11"
+                                                                 Height="11"
+                                                                 Foreground="{DynamicResource TokenStatusCritical}"
+                                                                 HorizontalAlignment="Center"
+                                                                 VerticalAlignment="Center"
+                                                                 IsVisible="{Binding !IsConfirmingDelete}" />
+                                                <TextBlock Text="SURE?"
+                                                           FontSize="9"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TokenStatusCritical}"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           IsVisible="{Binding IsConfirmingDelete}" />
+                                            </Grid>
                                         </Button>
                                     </StackPanel>
                                 </Grid>
@@ -142,11 +158,11 @@
 
                                     <!-- Tick Marks -->
                                     <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto,*,Auto,*,Auto,*,Auto" Margin="0,4,8,4">
-                                        <TextBlock Grid.Row="0" Text="100" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
-                                        <TextBlock Grid.Row="2" Text="75" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
-                                        <TextBlock Grid.Row="4" Text="50" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
-                                        <TextBlock Grid.Row="6" Text="25" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
-                                        <TextBlock Grid.Row="8" Text="0" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
+                                        <TextBlock Grid.Row="0" Text="100" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
+                                        <TextBlock Grid.Row="2" Text="75" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
+                                        <TextBlock Grid.Row="4" Text="50" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
+                                        <TextBlock Grid.Row="6" Text="25" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
+                                        <TextBlock Grid.Row="8" Text="0" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
                                     </Grid>
 
                                     <!-- Channel Volume Fader -->
@@ -157,7 +173,9 @@
                                             Value="{Binding VolumePercent}"
                                             VerticalAlignment="Stretch"
                                             Foreground="{DynamicResource TokenAccent}"
-                                            HorizontalAlignment="Center" />
+                                            HorizontalAlignment="Center"
+                                            ToolTip.Tip="{Binding VolumeAccessibilityName}"
+                                            AutomationProperties.Name="{Binding VolumeAccessibilityName}" />
 
                                     <!-- Responsive Live Channel VU Meter -->
                                     <ProgressBar Grid.Column="2"
@@ -174,7 +192,8 @@
                                                  BorderBrush="{DynamicResource TokenBorder}"
                                                  BorderThickness="1"
                                                  Foreground="{DynamicResource TokenAccent}"
-                                                 VerticalAlignment="Stretch" />
+                                                 VerticalAlignment="Stretch"
+                                                 AutomationProperties.Name="{Binding LevelAccessibilityName}" />
                                 </Grid>
 
                                 <!-- MUTE & SOLO Buttons -->
@@ -182,6 +201,7 @@
                                     <ToggleButton Grid.Column="0"
                                                   Classes="mute-toggle"
                                                   IsChecked="{Binding IsMuted}"
+                                                  AutomationProperties.Name="Mute channel"
                                                   HorizontalAlignment="Stretch"
                                                   Height="28"
                                                   Padding="4,0">
@@ -194,6 +214,7 @@
                                     <ToggleButton Grid.Column="2"
                                                   Classes="solo-toggle"
                                                   IsChecked="{Binding IsSolo}"
+                                                  AutomationProperties.Name="Solo channel"
                                                   HorizontalAlignment="Stretch"
                                                   Height="28"
                                                   Padding="4,0">
@@ -222,15 +243,16 @@
                                                           Height="20"
                                                           Padding="0"
                                                           CornerRadius="4"
-                                                          FontSize="9"
+                                                          FontSize="10"
                                                           FontWeight="Medium"
                                                           Content="EQ"
                                                           VerticalAlignment="Center"
-                                                          ToolTip.Tip="Enable / Bypass Channel Equalizer" />
+                                                          ToolTip.Tip="Enable / Bypass Channel Equalizer"
+                                                          AutomationProperties.Name="{Binding EqToggleAccessibilityName}" />
 
                                             <TextBlock Grid.Column="1"
                                                        Text="{Binding EqStatusBadgeText}"
-                                                       FontSize="9"
+                                                       FontSize="10"
                                                        FontWeight="Normal"
                                                        Foreground="{DynamicResource TokenTextMuted}"
                                                        TextTrimming="CharacterEllipsis"
@@ -239,15 +261,16 @@
                                                        ToolTip.Tip="{Binding ActiveEqProfileName}" />
 
                                             <Button Grid.Column="2"
-                                                    Classes="sonar-btn"
+                                                    Classes="secondary-btn"
                                                     Command="{Binding OpenEqEditorCommand}"
                                                     Height="20"
                                                     Padding="6,0"
                                                     VerticalAlignment="Center"
-                                                    ToolTip.Tip="Open 10-Band EQ &amp; Profile Saver">
+                                                    ToolTip.Tip="Open 10-Band EQ &amp; Profile Saver"
+                                                    AutomationProperties.Name="{Binding EqEditorAccessibilityName}">
                                                 <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                                                     <theme:ThemeIcon Icon="Tunnel" Width="10" Height="10" Foreground="{DynamicResource TokenText}" VerticalAlignment="Center" />
-                                                    <TextBlock Text="EQ" FontSize="9" FontWeight="Medium" Foreground="{DynamicResource TokenText}" VerticalAlignment="Center" />
+                                                    <TextBlock Text="EQ" FontSize="10" FontWeight="Medium" Foreground="{DynamicResource TokenText}" VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </Button>
                                         </Grid>
@@ -258,6 +281,8 @@
                                                 BorderThickness="0"
                                                 Padding="0"
                                                 Cursor="Hand"
+                                                AutomationProperties.Name="{Binding EqEditorAccessibilityName}"
+                                                ToolTip.Tip="Open 10-Band EQ &amp; Profile Saver"
                                                 HorizontalAlignment="Stretch"
                                                 HorizontalContentAlignment="Stretch">
                                             <Viewbox Stretch="Fill" Height="28">
@@ -327,7 +352,7 @@
                                         <TextBlock Text="Drag an app card here to route audio"
                                                    FontSize="10"
                                                    FontWeight="Normal"
-                                                   Foreground="{DynamicResource TokenTextFaint}"
+                                                   Foreground="{DynamicResource TokenTextMuted}"
                                                    TextAlignment="Center"
                                                    TextWrapping="Wrap" />
                                     </StackPanel>
@@ -397,7 +422,9 @@
                                                                      Height="6"
                                                                      Margin="4,0"
                                                                      Fill="{Binding StatusBrush}"
-                                                                     VerticalAlignment="Center" />
+                                                                     VerticalAlignment="Center"
+                                                                     ToolTip.Tip="{Binding StatusAccessibilityName}"
+                                                                     AutomationProperties.Name="{Binding StatusAccessibilityName}" />
 
                                                             <!-- App Trim Mute Toggle -->
                                                             <ToggleButton Grid.Column="4"
@@ -408,19 +435,21 @@
                                                                           Padding="0"
                                                                           Margin="2,0,3,0"
                                                                           VerticalAlignment="Center"
-                                                                          ToolTip.Tip="Mute Application">
+                                                                          ToolTip.Tip="Mute Application"
+                                                                          AutomationProperties.Name="Mute application">
                                                                 <theme:ThemeIcon Icon="Close" Width="10" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                             </ToggleButton>
 
                                                             <!-- Route App to Another Channel Button -->
                                                             <Button Grid.Column="5"
-                                                                    Classes="sonar-btn"
+                                                                    Classes="secondary-btn"
                                                                     Width="24"
                                                                     Height="22"
                                                                     Padding="0"
                                                                     VerticalAlignment="Center"
                                                                     Click="OnRouteAppButtonClick"
-                                                                    ToolTip.Tip="Move App to Another Channel">
+                                                                    ToolTip.Tip="Move App to Another Channel"
+                                                                    AutomationProperties.Name="Move app to another channel">
                                                                 <theme:ThemeIcon Icon="Sftp" Width="11" Height="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                             </Button>
                                                         </Grid>
@@ -501,7 +530,9 @@
                                                                             Maximum="100"
                                                                             Value="{Binding RelativeVolume}"
                                                                             Foreground="{DynamicResource TokenAccent}"
-                                                                            VerticalAlignment="Center" />
+                                                                            VerticalAlignment="Center"
+                                                                            ToolTip.Tip="{Binding VolumeAccessibilityName}"
+                                                                            AutomationProperties.Name="{Binding VolumeAccessibilityName}" />
                                                                 </Grid>
 
                                                                 <!-- Volume Percentage Readout -->

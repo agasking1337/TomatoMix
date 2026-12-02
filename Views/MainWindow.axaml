@@ -23,14 +23,6 @@
             <Setter Property="MinHeight" Value="60" />
         </Style>
 
-        <!-- Individual Channel Fader: fixed max height in normal window, scales up on full screen -->
-        <Style Selector="Grid.channel-fader-grid">
-            <Setter Property="MaxHeight" Value="185" />
-        </Style>
-        <Style Selector="Window[WindowState=Maximized] Grid.channel-fader-grid, Window[WindowState=FullScreen] Grid.channel-fader-grid">
-            <Setter Property="MaxHeight" Value="Infinity" />
-        </Style>
-
         <!-- Clean Rectangular Studio Fader Cap for Vertical Sliders -->
         <Style Selector="Slider:vertical /template/ Thumb">
             <Setter Property="Width" Value="18" />
@@ -50,9 +42,11 @@
         <!-- Unified Wave Slider Style for App Cards (Hides default center line & uses a sleek vertical playhead pill thumb) -->
         <Style Selector="Slider.wave-slider /template/ RepeatButton#PART_DecreaseButton">
             <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
         </Style>
         <Style Selector="Slider.wave-slider /template/ RepeatButton#PART_IncreaseButton">
             <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
         </Style>
         <Style Selector="Slider.wave-slider /template/ Thumb">
             <Setter Property="Width" Value="6" />
@@ -84,7 +78,7 @@
         </Style>
 
         <!-- Unified Monochrome Secondary Button Style -->
-        <Style Selector="Button.sonar-btn">
+        <Style Selector="Button.secondary-btn">
             <Setter Property="Background" Value="{DynamicResource TokenSurfaceRaised}" />
             <Setter Property="Foreground" Value="{DynamicResource TokenText}" />
             <Setter Property="BorderBrush" Value="{DynamicResource TokenBorder}" />
@@ -97,7 +91,7 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
-        <Style Selector="Button.sonar-btn:pointerover /template/ ContentPresenter">
+        <Style Selector="Button.secondary-btn:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource TokenSurfaceInset}" />
             <Setter Property="Foreground" Value="{DynamicResource TokenText}" />
             <Setter Property="BorderBrush" Value="{DynamicResource TokenBorderStrong}" />
@@ -239,7 +233,7 @@
                                     Padding="6,2"
                                     VerticalAlignment="Center">
                                 <TextBlock Text="AUDIO MIXER"
-                                           FontSize="9"
+                                           FontSize="10"
                                            FontWeight="Normal"
                                            LetterSpacing="0.6"
                                            Foreground="{DynamicResource TokenTextMuted}"
@@ -255,13 +249,14 @@
 
                 <!-- Right Actions: Settings Menu Button -->
                 <Button Grid.Column="2"
-                        Classes="sonar-btn"
+                        Classes="secondary-btn"
                         Width="34"
                         Height="34"
                         Padding="0"
                         VerticalAlignment="Center"
                         Command="{Binding OpenSettingsPageCommand}"
-                        ToolTip.Tip="Settings">
+                        ToolTip.Tip="Settings"
+                        AutomationProperties.Name="Settings">
                     <theme:ThemeIcon Icon="Settings"
                                      Width="15"
                                      Height="15"
@@ -295,16 +290,17 @@
                         Margin="0,0,8,0"
                         VerticalAlignment="Center" />
                 <Button Grid.Column="2"
-                        Classes="sonar-btn"
+                        Classes="secondary-btn"
                         Content="VIEW RELEASE"
                         Command="{Binding OpenLatestReleaseCommand}"
                         Margin="0,0,8,0"
                         VerticalAlignment="Center" />
                 <Button Grid.Column="3"
-                        Classes="sonar-btn"
+                        Classes="secondary-btn"
                         Content="DISMISS"
                         Command="{Binding DismissUpdateNotificationCommand}"
-                        IsEnabled="{Binding CanDownloadAndInstallUpdate}"
+                        IsEnabled="{Binding !IsDownloadingUpdate}"
+                        ToolTip.Tip="Hide this notification"
                         VerticalAlignment="Center" />
             </Grid>
         </Border>
@@ -324,11 +320,6 @@
                 <!-- 4. DEDICATED MIC CHANNEL STRIP -->
                 <views:MicStripView Grid.Column="3" />
             </Grid>
-
-            <!-- ==================== MODAL OVERLAYS ==================== -->
-            <views:AddChannelModalView />
-            <views:EqStudioModalView />
-            <views:SettingsModalView />
         </Grid>
 
         <!-- ==================== BOTTOM STATUS BAR ==================== -->
@@ -342,7 +333,9 @@
                     <Ellipse Width="7"
                              Height="7"
                              Fill="{Binding EngineStatusBrush}"
-                             VerticalAlignment="Center" />
+                             VerticalAlignment="Center"
+                             ToolTip.Tip="{Binding EngineStatusText}"
+                             AutomationProperties.Name="{Binding EngineStatusText}" />
                     <TextBlock Text="{Binding StatusMessage}"
                                FontSize="11"
                                FontWeight="Normal"
@@ -360,7 +353,7 @@
                             Padding="7,2"
                             VerticalAlignment="Center">
                         <TextBlock Text="{Binding BackgroundStatusBadgeText}"
-                                   FontSize="9"
+                                   FontSize="10"
                                    FontWeight="Medium"
                                    LetterSpacing="0.5"
                                    Foreground="{DynamicResource TokenTextMuted}"
@@ -390,6 +383,11 @@
                 </StackPanel>
             </Grid>
         </Border>
+
+        <!-- ==================== MODAL OVERLAYS (topmost layer, cover full window chrome) ==================== -->
+        <views:AddChannelModalView Grid.RowSpan="4" />
+        <views:EqStudioModalView Grid.RowSpan="4" />
+        <views:SettingsModalView Grid.RowSpan="4" />
 
     </Grid>
 </Window>

@@ -4,10 +4,14 @@
              xmlns:theme="using:TomatoMix.Theme"
              x:Class="TomatoMix.Views.EqStudioModalView">
 
-    <Border IsVisible="{Binding IsEqEditorOpen}"
+    <Border x:Name="EqBackdrop"
+            IsVisible="{Binding IsEqEditorOpen}"
             Background="{DynamicResource TokenBackdrop}"
-            CornerRadius="10">
-        <Border MaxWidth="940"
+            CornerRadius="10"
+            PointerPressed="OnBackdropPointerPressed">
+        <Border KeyboardNavigation.TabNavigation="Cycle"
+                MaxWidth="940"
+                MaxHeight="680"
                 Margin="20"
                 VerticalAlignment="Center"
                 HorizontalAlignment="Stretch"
@@ -16,6 +20,7 @@
                 BorderThickness="1"
                 CornerRadius="12"
                 ClipToBounds="True">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
             <Grid RowDefinitions="Auto,Auto,Auto,Auto">
 
                 <!-- 1. EQ Header Bar -->
@@ -52,12 +57,14 @@
                                           Height="30"
                                           Padding="0"
                                           CornerRadius="15"
-                                          ToolTip.Tip="{Binding AuditionButtonText}">
+                                          ToolTip.Tip="{Binding AuditionButtonText}"
+                                          AutomationProperties.Name="{Binding AuditionButtonText}">
                                 <theme:ThemeIcon Icon="Play" Width="12" Height="12" />
                             </ToggleButton>
 
                             <ToggleButton Classes="accent-toggle"
                                           IsChecked="{Binding EqTargetChannel.IsEqEnabled}"
+                                          AutomationProperties.Name="Equalizer enabled"
                                           Height="28"
                                           Padding="10,0"
                                           FontWeight="Normal"
@@ -65,13 +72,14 @@
                                 <TextBlock Text="EQ ON" VerticalAlignment="Center" />
                             </ToggleButton>
 
-                            <Button Classes="sonar-btn"
+                            <Button Classes="secondary-btn"
                                     Command="{Binding CloseEqEditorCommand}"
                                     Width="30"
                                     Height="30"
                                     Padding="0"
                                     CornerRadius="15"
-                                    ToolTip.Tip="Close equalizer">
+                                    ToolTip.Tip="Close equalizer"
+                                    AutomationProperties.Name="Close equalizer">
                                 <theme:ThemeIcon Icon="Close" Width="12" Height="12" Foreground="{DynamicResource TokenTextMuted}" />
                             </Button>
                         </StackPanel>
@@ -90,13 +98,16 @@
                         <!-- Preset / Saved Profile Selector Dropdown -->
                         <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
                             <TextBlock Text="LOAD EQ PROFILE (BUILT-IN &amp; SAVED)"
-                                       FontSize="9"
+                                       FontSize="10"
                                        FontWeight="Medium"
                                        Foreground="{DynamicResource TokenTextMuted}"
                                        LetterSpacing="0.5" />
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <ComboBox ItemsSource="{Binding AvailableEqProfiles}"
+                                <ComboBox x:Name="EqProfileCombo"
+                                          ItemsSource="{Binding AvailableEqProfiles}"
                                           SelectedItem="{Binding SelectedEqProfile}"
+                                          ToolTip.Tip="Load EQ profile"
+                                          AutomationProperties.Name="Load EQ profile"
                                           Width="245"
                                           Height="30"
                                           Background="{DynamicResource TokenSurfaceInset}"
@@ -105,7 +116,7 @@
                                           FontSize="11"
                                           CornerRadius="6"
                                           VerticalAlignment="Center" />
-                                <Button Classes="sonar-btn"
+                                <Button Classes="secondary-btn"
                                         Command="{Binding ResetActiveChannelEqToFlatCommand}"
                                         ToolTip.Tip="Reset all 10 bands to 0.0 dB (Flat)"
                                         Height="30"
@@ -122,13 +133,14 @@
                         <!-- Save Custom EQ Profile Input & Buttons -->
                         <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
                             <TextBlock Text="PROFILE SAVER NAME"
-                                       FontSize="9"
+                                       FontSize="10"
                                        FontWeight="Medium"
                                        Foreground="{DynamicResource TokenTextMuted}"
                                        LetterSpacing="0.5" />
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                 <TextBox Text="{Binding CustomEqProfileNameInput}"
                                          Watermark="Enter profile name..."
+                                         AutomationProperties.Name="Profile name"
                                          Width="180"
                                          Height="30"
                                          Background="{DynamicResource TokenSurfaceInset}"
@@ -145,7 +157,8 @@
                                         Height="30"
                                         Padding="0"
                                         VerticalAlignment="Center"
-                                        ToolTip.Tip="Save current 10-band curve as a reusable profile (.eqprofile.json)">
+                                        ToolTip.Tip="Save current 10-band curve as a reusable profile (.eqprofile.json)"
+                                        AutomationProperties.Name="Save current EQ profile">
                                     <theme:ThemeIcon Icon="Check"
                                                      Width="13"
                                                      Height="13"
@@ -154,26 +167,28 @@
                                                      VerticalAlignment="Center" />
                                 </Button>
 
-                                <Button Classes="sonar-btn"
+                                <Button Classes="secondary-btn"
                                         IsVisible="{Binding CanDeleteSelectedEqProfile}"
                                         Command="{Binding DeleteSelectedEqProfileCommand}"
                                         Height="30"
                                         Padding="10,0"
                                         VerticalAlignment="Center"
-                                        ToolTip.Tip="Delete selected custom profile">
+                                        ToolTip.Tip="Delete selected custom profile"
+                                        AutomationProperties.Name="Delete selected EQ profile">
                                     <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                         <theme:ThemeIcon Icon="Trash" Width="11" Height="11" Foreground="{DynamicResource TokenStatusCritical}" VerticalAlignment="Center" />
                                         <TextBlock Text="DELETE" FontSize="10" FontWeight="Normal" Foreground="{DynamicResource TokenStatusCritical}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
 
-                                <Button Classes="sonar-btn"
+                                <Button Classes="secondary-btn"
                                         Command="{Binding OpenEqProfilesFolderCommand}"
                                         Width="30"
                                         Height="30"
                                         Padding="0"
                                         VerticalAlignment="Center"
-                                        ToolTip.Tip="Open saved .eqprofile.json files folder in Windows Explorer">
+                                        ToolTip.Tip="Open saved .eqprofile.json files folder in Windows Explorer"
+                                        AutomationProperties.Name="Open saved EQ profiles folder">
                                     <theme:ThemeIcon Icon="Folder"
                                                      Width="13"
                                                      Height="13"
@@ -196,9 +211,9 @@
                         <!-- dB Y-Axis Labels -->
                         <Grid Grid.Column="0" RowDefinitions="*,*,*,*,*" Height="130" Margin="0,0,8,0">
                             <TextBlock Grid.Row="0" Text="+12 dB" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
-                            <TextBlock Grid.Row="1" Text="+6 dB" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="1" Text="+6 dB" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
                             <TextBlock Grid.Row="2" Text="0 dB" FontSize="9" FontWeight="Medium" Foreground="{DynamicResource TokenText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="3" Text="-6 dB" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                            <TextBlock Grid.Row="3" Text="-6 dB" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
                             <TextBlock Grid.Row="4" Text="-12 dB" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
                         </Grid>
 
@@ -275,9 +290,11 @@
                                         Value="{Binding ActiveEqPreampDb}"
                                         Height="125"
                                         Foreground="{DynamicResource TokenAccent}"
-                                        HorizontalAlignment="Center" />
+                                        HorizontalAlignment="Center"
+                                        ToolTip.Tip="Preamp"
+                                        AutomationProperties.Name="Preamp" />
                                 <TextBlock Text="HEADROOM"
-                                           FontSize="8"
+                                           FontSize="9"
                                            FontWeight="Normal"
                                            Foreground="{DynamicResource TokenTextFaint}"
                                            HorizontalAlignment="Center" />
@@ -321,17 +338,20 @@
                                                     Value="{Binding GainDb}"
                                                     Height="125"
                                                     Foreground="{DynamicResource TokenAccent}"
-                                                    HorizontalAlignment="Center" />
+                                                    HorizontalAlignment="Center"
+                                                    ToolTip.Tip="{Binding AccessibilityName}"
+                                                    AutomationProperties.Name="{Binding AccessibilityName}" />
 
                                             <!-- Frequency Label + Click to 0dB -->
-                                            <Button Classes="sonar-btn"
+                                            <Button Classes="secondary-btn"
                                                     Command="{Binding ResetBandCommand}"
                                                     Height="20"
                                                     Padding="5,0"
                                                     ToolTip.Tip="Click to reset band to 0.0 dB"
+                                                    AutomationProperties.Name="{Binding ResetAccessibilityName}"
                                                     HorizontalAlignment="Center">
                                                 <TextBlock Text="{Binding FrequencyLabel}"
-                                                           FontSize="9"
+                                                           FontSize="10"
                                                            FontWeight="Normal"
                                                            Foreground="{DynamicResource TokenTextMuted}"
                                                            VerticalAlignment="Center" />
@@ -346,6 +366,7 @@
                 </Border>
 
             </Grid>
+            </ScrollViewer>
         </Border>
     </Border>
 

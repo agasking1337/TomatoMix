@@ -3,10 +3,13 @@
              xmlns:theme="using:TomatoMix.Theme"
              x:Class="TomatoMix.Views.AddChannelModalView">
 
-    <Border IsVisible="{Binding IsAddChannelPopupOpen}"
+    <Border x:Name="AddChannelBackdrop"
+            IsVisible="{Binding IsAddChannelPopupOpen}"
             Background="{DynamicResource TokenBackdrop}"
-            CornerRadius="10">
-        <Border Width="380"
+            CornerRadius="10"
+            PointerPressed="OnBackdropPointerPressed">
+        <Border KeyboardNavigation.TabNavigation="Cycle"
+                Width="380"
                 VerticalAlignment="Center"
                 HorizontalAlignment="Center"
                 Background="{DynamicResource TokenSurface}"
@@ -33,8 +36,10 @@
                                FontWeight="Medium"
                                LetterSpacing="0.6"
                                Foreground="{DynamicResource TokenTextMuted}" />
-                    <TextBox Text="{Binding NewChannelName}"
+                    <TextBox x:Name="ChannelNameBox"
+                             Text="{Binding NewChannelName}"
                              Watermark="e.g. BROWSER, MUSIC, STREAM"
+                             AutomationProperties.Name="Channel name"
                              Background="{DynamicResource TokenSurfaceInset}"
                              BorderBrush="{DynamicResource TokenBorder}"
                              Foreground="{DynamicResource TokenText}"
@@ -50,22 +55,22 @@
                                LetterSpacing="0.6"
                                Foreground="{DynamicResource TokenTextMuted}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Classes="sonar-btn" Command="{Binding SelectNewChannelIconCommand}" CommandParameter="settings" Width="36" Height="36" Padding="0">
+                        <Button Classes="secondary-btn" Command="{Binding SelectNewChannelIconCommand}" CommandParameter="settings" Width="36" Height="36" Padding="0" AutomationProperties.Name="Settings icon" ToolTip.Tip="Settings icon">
                             <theme:ThemeIcon Icon="Settings" Width="14" Height="14" />
                         </Button>
-                        <Button Classes="sonar-btn" Command="{Binding SelectNewChannelIconCommand}" CommandParameter="dashboard" Width="36" Height="36" Padding="0">
+                        <Button Classes="secondary-btn" Command="{Binding SelectNewChannelIconCommand}" CommandParameter="dashboard" Width="36" Height="36" Padding="0" AutomationProperties.Name="Dashboard icon" ToolTip.Tip="Dashboard icon">
                             <theme:ThemeIcon Icon="Dashboard" Width="14" Height="14" />
                         </Button>
-                        <Button Classes="sonar-btn" Command="{Binding SelectNewChannelIconCommand}" CommandParameter="terminal" Width="36" Height="36" Padding="0">
+                        <Button Classes="secondary-btn" Command="{Binding SelectNewChannelIconCommand}" CommandParameter="terminal" Width="36" Height="36" Padding="0" AutomationProperties.Name="Terminal icon" ToolTip.Tip="Terminal icon">
                             <theme:ThemeIcon Icon="Terminal" Width="14" Height="14" />
                         </Button>
-                        <Button Classes="sonar-btn" Command="{Binding SelectNewChannelIconCommand}" CommandParameter="play" Width="36" Height="36" Padding="0">
+                        <Button Classes="secondary-btn" Command="{Binding SelectNewChannelIconCommand}" CommandParameter="play" Width="36" Height="36" Padding="0" AutomationProperties.Name="Play icon" ToolTip.Tip="Play icon">
                             <theme:ThemeIcon Icon="Play" Width="14" Height="14" />
                         </Button>
-                        <Button Classes="sonar-btn" Command="{Binding SelectNewChannelIconCommand}" CommandParameter="layers" Width="36" Height="36" Padding="0">
+                        <Button Classes="secondary-btn" Command="{Binding SelectNewChannelIconCommand}" CommandParameter="layers" Width="36" Height="36" Padding="0" AutomationProperties.Name="Layers icon" ToolTip.Tip="Layers icon">
                             <theme:ThemeIcon Icon="Layers" Width="14" Height="14" />
                         </Button>
-                        <Button Classes="sonar-btn" Command="{Binding SelectNewChannelIconCommand}" CommandParameter="star" Width="36" Height="36" Padding="0">
+                        <Button Classes="secondary-btn" Command="{Binding SelectNewChannelIconCommand}" CommandParameter="star" Width="36" Height="36" Padding="0" AutomationProperties.Name="Star icon" ToolTip.Tip="Star icon">
                             <theme:ThemeIcon Icon="Star" Width="14" Height="14" />
                         </Button>
                     </StackPanel>
@@ -73,7 +78,7 @@
 
                 <Grid ColumnDefinitions="*,10,*" Margin="0,6,0,0">
                     <Button Grid.Column="0"
-                            Classes="sonar-btn"
+                            Classes="secondary-btn"
                             Content="CANCEL"
                             Command="{Binding CancelAddChannelCommand}"
                             HorizontalAlignment="Stretch"

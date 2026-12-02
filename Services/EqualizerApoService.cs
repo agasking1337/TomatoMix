@@ -185,7 +185,7 @@ public class EqualizerApoService
         }
 
         var sb = new StringBuilder();
-        sb.AppendLine($"# TomatoMix Live Sonar Equalizer APO Configuration");
+        sb.AppendLine($"# TomatoMix Live Equalizer APO Configuration");
         sb.AppendLine($"# Active Source: {sourceLabel}");
         sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "Preamp: {0:0.00} dB", effectivePreamp));
 

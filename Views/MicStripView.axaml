@@ -44,9 +44,11 @@
                                     <Ellipse Width="6"
                                              Height="6"
                                              Fill="{Binding MicChannel.StatusBrush}"
-                                             VerticalAlignment="Center" />
+                                             VerticalAlignment="Center"
+                                             ToolTip.Tip="{Binding MicChannel.StatusAccessibilityName}"
+                                             AutomationProperties.Name="{Binding MicChannel.StatusAccessibilityName}" />
                                     <TextBlock Text="CAPTURE IN"
-                                               FontSize="9"
+                                               FontSize="10"
                                                FontWeight="Normal"
                                                Foreground="{DynamicResource TokenTextMuted}"
                                                VerticalAlignment="Center" />
@@ -89,18 +91,17 @@
                           Background="Transparent"
                           ColumnDefinitions="*,Auto,Auto,*"
                           MinHeight="65"
-                          MaxHeight="185"
                           VerticalAlignment="Stretch"
                           HorizontalAlignment="Center"
                           ClipToBounds="True">
 
                         <!-- dB Scale Labels -->
                         <Grid Grid.Column="0" RowDefinitions="*,*,*,*,*" Margin="0,4,8,4" HorizontalAlignment="Right">
-                            <TextBlock Grid.Row="0" Text="100" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
-                            <TextBlock Grid.Row="1" Text="75" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
-                            <TextBlock Grid.Row="2" Text="50" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
-                            <TextBlock Grid.Row="3" Text="25" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
-                            <TextBlock Grid.Row="4" Text="0" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                            <TextBlock Grid.Row="0" Text="100" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="1" Text="75" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="2" Text="50" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="3" Text="25" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="4" Text="0" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
                         </Grid>
 
                         <!-- Vertical Mic Gain Slider -->
@@ -111,7 +112,9 @@
                                 Value="{Binding MicChannel.VolumePercent}"
                                 VerticalAlignment="Stretch"
                                 Foreground="{DynamicResource TokenAccent}"
-                                HorizontalAlignment="Center" />
+                                HorizontalAlignment="Center"
+                                ToolTip.Tip="Microphone gain"
+                                AutomationProperties.Name="Microphone gain" />
 
                         <!-- Responsive Live Vertical Mic Peak VU Meter -->
                         <ProgressBar Grid.Column="2"
@@ -119,6 +122,7 @@
                                      Minimum="0"
                                      Maximum="100"
                                      Value="{Binding MicChannel.PeakLevel}"
+                                     AutomationProperties.Name="Microphone level"
                                      Width="10"
                                      MinWidth="10"
                                      MinHeight="40"
@@ -136,6 +140,7 @@
                         <ToggleButton Grid.Column="0"
                                       Classes="mute-toggle"
                                       IsChecked="{Binding MicChannel.IsMuted}"
+                                      AutomationProperties.Name="Mute microphone"
                                       HorizontalAlignment="Stretch"
                                       Height="28"
                                       Padding="4,0">
@@ -148,6 +153,7 @@
                         <ToggleButton Grid.Column="2"
                                       Classes="solo-toggle"
                                       IsChecked="{Binding IsMicMonitoring}"
+                                      AutomationProperties.Name="Microphone monitoring"
                                       HorizontalAlignment="Stretch"
                                       Height="28"
                                       Padding="4,0"
@@ -177,15 +183,16 @@
                                               Height="20"
                                               Padding="0"
                                               CornerRadius="4"
-                                              FontSize="9"
+                                              FontSize="10"
                                               FontWeight="Medium"
                                               Content="EQ"
                                               VerticalAlignment="Center"
-                                              ToolTip.Tip="Enable / Bypass Microphone Equalizer" />
+                                              ToolTip.Tip="Enable / Bypass Microphone Equalizer"
+                                              AutomationProperties.Name="Microphone equalizer enable" />
 
                                 <TextBlock Grid.Column="1"
                                            Text="{Binding MicChannel.EqStatusBadgeText}"
-                                           FontSize="9"
+                                           FontSize="10"
                                            FontWeight="Normal"
                                            Foreground="{DynamicResource TokenTextMuted}"
                                            TextTrimming="CharacterEllipsis"
@@ -194,15 +201,16 @@
                                            ToolTip.Tip="{Binding MicChannel.ActiveEqProfileName}" />
 
                                 <Button Grid.Column="2"
-                                        Classes="sonar-btn"
+                                        Classes="secondary-btn"
                                         Command="{Binding OpenMicEqStudioCommand}"
                                         Height="20"
                                         Padding="6,0"
                                         VerticalAlignment="Center"
-                                        ToolTip.Tip="Open 10-Band Microphone Equalizer">
+                                        ToolTip.Tip="Open 10-Band Microphone Equalizer"
+                                        AutomationProperties.Name="Open microphone equalizer">
                                     <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                                         <theme:ThemeIcon Icon="Tunnel" Width="10" Height="10" Foreground="{DynamicResource TokenText}" VerticalAlignment="Center" />
-                                        <TextBlock Text="EQ" FontSize="9" FontWeight="Medium" Foreground="{DynamicResource TokenText}" VerticalAlignment="Center" />
+                                        <TextBlock Text="EQ" FontSize="10" FontWeight="Medium" Foreground="{DynamicResource TokenText}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
                             </Grid>
@@ -213,6 +221,7 @@
                                     BorderThickness="0"
                                     Padding="0"
                                     Cursor="Hand"
+                                    AutomationProperties.Name="Open microphone equalizer"
                                     HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Stretch">
                                 <Viewbox Stretch="Fill" Height="28">
@@ -249,6 +258,8 @@
                                    LetterSpacing="0.5" />
                         <ComboBox ItemsSource="{Binding InputDevices}"
                                   SelectedItem="{Binding SelectedMicDevice}"
+                                  ToolTip.Tip="Microphone input"
+                                  AutomationProperties.Name="Microphone input"
                                   HorizontalAlignment="Stretch"
                                   Background="{DynamicResource TokenSurface}"
                                   BorderBrush="{DynamicResource TokenBorder}"

@@ -16,7 +16,7 @@
                     <SolidColorBrush x:Key="TokenSurfaceInset" Color="#DDE3EC" />
                     <SolidColorBrush x:Key="TokenText" Color="#212121" />
                     <SolidColorBrush x:Key="TokenTextMuted" Color="#5B6066" />
-                    <SolidColorBrush x:Key="TokenTextFaint" Color="#AEB7C2" />
+                    <SolidColorBrush x:Key="TokenTextFaint" Color="#7C8595" />
                     <SolidColorBrush x:Key="TokenBorder" Color="#DDE3EC" />
                     <SolidColorBrush x:Key="TokenBorderStrong" Color="#AEB7C2" />
                     <SolidColorBrush x:Key="TokenAccent" Color="#212121" />
@@ -56,7 +56,7 @@
                     <SolidColorBrush x:Key="TokenSurfaceInset" Color="#1A1A1A" />
                     <SolidColorBrush x:Key="TokenText" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="TokenTextMuted" Color="#AEB7C2" />
-                    <SolidColorBrush x:Key="TokenTextFaint" Color="#73FFFFFF" />
+                    <SolidColorBrush x:Key="TokenTextFaint" Color="#8CFFFFFF" />
                     <SolidColorBrush x:Key="TokenBorder" Color="#26FFFFFF" />
                     <SolidColorBrush x:Key="TokenBorderStrong" Color="#40FFFFFF" />
                     <SolidColorBrush x:Key="TokenAccent" Color="#FFFFFF" />

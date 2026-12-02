@@ -19,6 +19,30 @@ public partial class ChannelsGridView : UserControl
         AddHandler(DragDrop.DropEvent, OnChannelDrop);
     }
 
+    private void OnChannelNameKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (sender is not TextBox { DataContext: ChannelViewModel channel }) return;
+
+        if (e.Key == Key.Enter)
+        {
+            channel.CommitNameEdit();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            channel.CancelNameEdit();
+            e.Handled = true;
+        }
+    }
+
+    private void OnChannelNameLostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (sender is TextBox { DataContext: ChannelViewModel channel })
+        {
+            channel.CommitNameEdit();
+        }
+    }
+
     private async void OnAppCardPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is not Control control || control.DataContext is not AppSessionViewModel appVm)

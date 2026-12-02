@@ -16,6 +16,8 @@ public partial class EqBandViewModel : ObservableObject
     private double _gainDb; // -12.0 .. +12.0 dB
 
     public string GainText => GainDb >= 0 ? $"+{GainDb:0.0} dB" : $"{GainDb:0.0} dB";
+    public string AccessibilityName => $"{FrequencyLabel} band gain";
+    public string ResetAccessibilityName => $"Reset {FrequencyLabel} band to 0 dB";
 
     public EqBandViewModel(int bandIndex, double frequencyHz, string frequencyLabel, double initialGainDb, Action<EqBandViewModel> onGainChanged)
     {

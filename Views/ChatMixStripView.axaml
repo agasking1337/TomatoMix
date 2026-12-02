@@ -34,7 +34,7 @@
                                            VerticalAlignment="Center" />
                             </StackPanel>
                             <Button Grid.Column="1"
-                                    Classes="sonar-btn"
+                                    Classes="secondary-btn"
                                     Command="{Binding ToggleChatMixTargetChannelCommand}"
                                     VerticalAlignment="Center"
                                     Background="{DynamicResource TokenSurfaceInset}"
@@ -42,9 +42,10 @@
                                     BorderThickness="1"
                                     CornerRadius="4"
                                     Padding="6,2"
-                                    ToolTip.Tip="{Binding ChatMixModeBadgeTooltip}">
+                                    ToolTip.Tip="{Binding ChatMixModeBadgeTooltip}"
+                                    AutomationProperties.Name="ChatMix mode">
                                 <TextBlock Text="{Binding ChatMixModeBadgeText}"
-                                           FontSize="9"
+                                           FontSize="10"
                                            FontWeight="Normal"
                                            Foreground="{DynamicResource TokenTextMuted}"
                                            VerticalAlignment="Center" />
@@ -86,7 +87,6 @@
                           Background="Transparent"
                           ColumnDefinitions="*,Auto,Auto,Auto,*"
                           MinHeight="70"
-                          MaxHeight="200"
                           VerticalAlignment="Stretch"
                           HorizontalAlignment="Center"
                           ClipToBounds="True">
@@ -94,9 +94,9 @@
                         <!-- Balance Scale Labels (Top = CHAT, Center = 0, Bottom = GAME/MEDIA) -->
                         <Grid Grid.Column="0" RowDefinitions="*,*,*,*,*" Margin="0,4,8,4" HorizontalAlignment="Right">
                             <TextBlock Grid.Row="0" Text="CHAT" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
-                            <TextBlock Grid.Row="1" Text="+50" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="1" Text="+50" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
                             <TextBlock Grid.Row="2" Text="0" FontSize="9" FontWeight="Medium" Foreground="{DynamicResource TokenText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="3" Text="-50" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextFaint}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="3" Text="-50" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" />
                             <TextBlock Grid.Row="4" Text="{Binding ChatMixTargetChannelLabel}" FontSize="9" FontWeight="Normal" Foreground="{DynamicResource TokenTextMuted}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
                         </Grid>
 
@@ -108,7 +108,9 @@
                                 Value="{Binding ChatMixBalance}"
                                 VerticalAlignment="Stretch"
                                 Foreground="{DynamicResource TokenAccent}"
-                                HorizontalAlignment="Center" />
+                                HorizontalAlignment="Center"
+                                ToolTip.Tip="ChatMix balance"
+                                AutomationProperties.Name="ChatMix balance" />
 
                         <!-- Live Target (Game/Media) VU Meter -->
                         <ProgressBar Grid.Column="2"
@@ -126,7 +128,8 @@
                                      BorderThickness="1"
                                      Foreground="{DynamicResource TokenAccent}"
                                      VerticalAlignment="Stretch"
-                                     ToolTip.Tip="{Binding ChatMixTargetPeakTooltip}" />
+                                     ToolTip.Tip="{Binding ChatMixTargetPeakTooltip}"
+                                     AutomationProperties.Name="{Binding ChatMixTargetPeakTooltip}" />
 
                         <!-- Live Chat VU Meter -->
                         <ProgressBar Grid.Column="3"
@@ -144,20 +147,22 @@
                                      BorderThickness="1"
                                      Foreground="{DynamicResource TokenTextMuted}"
                                      VerticalAlignment="Stretch"
-                                     ToolTip.Tip="Live Chat Channel Level" />
+                                     ToolTip.Tip="Live Chat Channel Level"
+                                     AutomationProperties.Name="Live chat channel level" />
                     </Grid>
 
                     <!-- Quick Bias & Center Reset Buttons (Matches Master/Channel Button Row) -->
                     <StackPanel Grid.Row="2" Spacing="6" Margin="0,8,0,0">
                         <Grid ColumnDefinitions="*,6,*">
                             <Button Grid.Column="0"
-                                    Classes="sonar-btn"
+                                    Classes="secondary-btn"
                                     Command="{Binding SetChatMixPresetCommand}"
                                     CommandParameter="-50"
                                     HorizontalAlignment="Stretch"
                                     Height="30"
                                     Padding="4,0"
-                                    ToolTip.Tip="{Binding ChatMixTargetPresetTooltip}">
+                                    ToolTip.Tip="{Binding ChatMixTargetPresetTooltip}"
+                                    AutomationProperties.Name="{Binding ChatMixTargetPresetTooltip}">
                                 <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <theme:ThemeIcon Icon="{Binding ChatMixTargetIcon}" Width="10" Height="10" VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding ChatMixTargetChannelLabel}" FontSize="10" FontWeight="Normal" VerticalAlignment="Center" />
@@ -165,13 +170,14 @@
                             </Button>
 
                             <Button Grid.Column="2"
-                                    Classes="sonar-btn"
+                                    Classes="secondary-btn"
                                     Command="{Binding SetChatMixPresetCommand}"
                                     CommandParameter="50"
                                     HorizontalAlignment="Stretch"
                                     Height="30"
                                     Padding="4,0"
-                                    ToolTip.Tip="Bias toward Chat (+50%)">
+                                    ToolTip.Tip="Bias toward Chat (+50%)"
+                                    AutomationProperties.Name="Bias toward Chat">
                                 <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <theme:ThemeIcon Icon="Telegram" Width="10" Height="10" VerticalAlignment="Center" />
                                     <TextBlock Text="CHAT" FontSize="10" FontWeight="Normal" VerticalAlignment="Center" />
@@ -179,8 +185,9 @@
                             </Button>
                         </Grid>
 
-                        <Button Classes="sonar-btn"
+                        <Button Classes="secondary-btn"
                                 Command="{Binding ResetChatMixCommand}"
+                                AutomationProperties.Name="Reset ChatMix balance to center"
                                 HorizontalAlignment="Stretch"
                                 Height="28">
                             <TextBlock Text="CENTER (50 / 50)" FontSize="10" FontWeight="Normal" VerticalAlignment="Center" />
@@ -216,6 +223,7 @@
                         <ProgressBar Minimum="0"
                                      Maximum="100"
                                      Value="{Binding GameMixPercent}"
+                                     AutomationProperties.Name="{Binding ChatMixTargetGainLabel}"
                                      Height="4"
                                      MinWidth="20"
                                      CornerRadius="2"
@@ -241,6 +249,7 @@
                         <ProgressBar Minimum="0"
                                      Maximum="100"
                                      Value="{Binding ChatMixPercent}"
+                                     AutomationProperties.Name="Chat gain"
                                      Height="4"
                                      MinWidth="20"
                                      CornerRadius="2"

@@ -137,7 +137,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private int _totalRoutedAppsCount;
 
     [ObservableProperty]
-    private string _statusMessage = "SONAR CORE ENGINE ACTIVE";
+    private string _statusMessage = "TOMATOMIX ENGINE ACTIVE";
 
     [ObservableProperty]
     private bool _isUpdateAvailable;
@@ -174,6 +174,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private IBrush _masterStatusBrush = StatusMapping.ResolveStatusBrush(StatusLevel.Ok);
+
+    [ObservableProperty]
+    private StatusLevel _masterStatusLevel = StatusLevel.Ok;
+
+    [ObservableProperty]
+    private StatusLevel _apoStatusLevel = StatusLevel.Unknown;
 
     // ==================== PER-CHANNEL EQ STUDIO STATE ====================
     [ObservableProperty]
@@ -220,6 +226,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     public string ActiveEqPreampText => ActiveEqPreampDb >= 0 ? $"+{ActiveEqPreampDb:0.0} dB" : $"{ActiveEqPreampDb:0.0} dB";
     public string EqProfilesFolderPath => _configService.ProfilesDirectory;
     public string AuditionButtonText => IsAuditioningEq ? "STOP TEST LOOP" : "AUDITION EQ";
+
+    public string EngineStatusText => $"ENGINE: {EngineStatusLevel.ToString().ToUpperInvariant()}";
+    public string MasterStatusText => $"MAIN OUT: {MasterStatusLevel.ToString().ToUpperInvariant()}";
+    public string ApoStatusAccessibilityText => $"EQUALIZER APO: {ApoStatusLevel.ToString().ToUpperInvariant()}";
 
     public string MasterVolumePercentText => IsMasterMuted ? "MUTED" : $"{Math.Round(MasterVolumePercent):0}%";
     public bool IsChatMixMediaTarget => string.Equals(ChatMixTargetChannelId, "media", StringComparison.OrdinalIgnoreCase);
@@ -360,7 +370,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
         if (!inBackground)
         {
-            StatusMessage = "SONAR CORE ENGINE ACTIVE";
+            StatusMessage = "TOMATOMIX ENGINE ACTIVE";
             ScanAndRouteAudioSessions();
         }
         TrayStateChanged?.Invoke();
@@ -599,6 +609,21 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         IsSettingsPageOpen = false;
     }
 
+    partial void OnEngineStatusLevelChanged(StatusLevel value)
+    {
+        OnPropertyChanged(nameof(EngineStatusText));
+    }
+
+    partial void OnMasterStatusLevelChanged(StatusLevel value)
+    {
+        OnPropertyChanged(nameof(MasterStatusText));
+    }
+
+    partial void OnApoStatusLevelChanged(StatusLevel value)
+    {
+        OnPropertyChanged(nameof(ApoStatusAccessibilityText));
+    }
+
     private void RefreshAllStatusBrushes(bool force = false)
     {
         var masterLevel = IsMasterMuted
@@ -606,6 +631,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             : SelectedDevice == null
                 ? StatusLevel.Offline
                 : StatusLevel.Ok;
+        MasterStatusLevel = masterLevel;
         MasterStatusBrush = StatusMapping.ResolveStatusBrush(masterLevel);
 
         bool anySolo = Channels.Any(c => c.IsSolo);
@@ -623,6 +649,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             : IsApoInstalled
                 ? StatusLevel.Ok
                 : StatusLevel.Warning;
+        ApoStatusLevel = apoLevel;
         ApoStatusBrush = StatusMapping.ResolveStatusBrush(apoLevel);
 
         MicChannel?.RefreshStatusTheme(force);
@@ -1408,6 +1435,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             ApplyRecordedKeybind(RecordingKeybindTarget, recorded);
             RecordingKeybindTarget = null;
             return true;
+        }
+
+        if (key == Key.Escape && mods == KeyModifiers.None)
+        {
+            if (IsEqEditorOpen) { CloseEqEditor(); return true; }
+            if (IsAddChannelPopupOpen) { CancelAddChannel(); return true; }
+            if (IsSettingsPageOpen) { CloseSettingsPage(); return true; }
         }
 
         if (isTextInputFocused)

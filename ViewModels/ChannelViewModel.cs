@@ -27,6 +27,16 @@ public partial class ChannelViewModel : ObservableObject
     private bool _isEditingName;
 
     [ObservableProperty]
+    private string _nameDraft = string.Empty;
+
+    [ObservableProperty]
+    private bool _isConfirmingDelete;
+
+    public string DeleteButtonTooltip => IsConfirmingDelete
+        ? "Click again to confirm delete"
+        : "Delete custom channel";
+
+    [ObservableProperty]
     private string _iconGlyph;
 
     [ObservableProperty]
@@ -85,6 +95,11 @@ public partial class ChannelViewModel : ObservableObject
                 : StatusLevel.Ok;
 
     public string VolumePercentText => IsMuted ? "MUTED" : $"{Math.Round(VolumePercent):0}%";
+    public string VolumeAccessibilityName => $"{Name} volume";
+    public string LevelAccessibilityName => $"{Name} level";
+    public string StatusAccessibilityName => $"{Name} status: {ChannelStatus}";
+    public string EqToggleAccessibilityName => $"{Name} equalizer enable";
+    public string EqEditorAccessibilityName => $"Open {Name} equalizer editor";
     public string EqStatusBadgeText => IsEqEnabled ? ActiveEqProfileName : "EQ OFF";
     public int AppCount => Apps.Count;
     public bool HasNoApps => Apps.Count == 0;
@@ -131,6 +146,7 @@ public partial class ChannelViewModel : ObservableObject
         {
             _lastStatusLevel = current;
             StatusBrush = StatusMapping.ResolveStatusBrush(current);
+            OnPropertyChanged(nameof(StatusAccessibilityName));
         }
 
         if (force)
@@ -183,6 +199,11 @@ public partial class ChannelViewModel : ObservableObject
 
     partial void OnNameChanged(string value)
     {
+        OnPropertyChanged(nameof(VolumeAccessibilityName));
+        OnPropertyChanged(nameof(LevelAccessibilityName));
+        OnPropertyChanged(nameof(StatusAccessibilityName));
+        OnPropertyChanged(nameof(EqToggleAccessibilityName));
+        OnPropertyChanged(nameof(EqEditorAccessibilityName));
         _onChannelStateChanged(this);
     }
 
@@ -226,19 +247,63 @@ public partial class ChannelViewModel : ObservableObject
         _onOpenEqEditorRequested?.Invoke(this);
     }
 
+    partial void OnIsConfirmingDeleteChanged(bool value)
+    {
+        OnPropertyChanged(nameof(DeleteButtonTooltip));
+    }
+
     [RelayCommand]
     private void ToggleEditName()
     {
-        IsEditingName = !IsEditingName;
+        if (IsEditingName)
+        {
+            CommitNameEdit();
+        }
+        else
+        {
+            NameDraft = Name;
+            IsEditingName = true;
+        }
+    }
+
+    public void CommitNameEdit()
+    {
+        if (!IsEditingName) return;
+        var draft = NameDraft.Trim();
+        if (!string.IsNullOrEmpty(draft))
+        {
+            Name = draft;
+        }
+        IsEditingName = false;
+    }
+
+    public void CancelNameEdit()
+    {
+        if (!IsEditingName) return;
+        NameDraft = Name;
+        IsEditingName = false;
     }
 
     [RelayCommand]
     private void DeleteChannel()
     {
-        if (CanDelete)
+        if (!CanDelete) return;
+
+        if (!IsConfirmingDelete)
         {
-            _onDeleteChannelRequested(this);
+            IsConfirmingDelete = true;
+            _ = RevertDeleteConfirmationAfterDelayAsync();
+            return;
         }
+
+        IsConfirmingDelete = false;
+        _onDeleteChannelRequested(this);
+    }
+
+    private async Task RevertDeleteConfirmationAfterDelayAsync()
+    {
+        await Task.Delay(3000);
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => IsConfirmingDelete = false);
     }
 
     public ChannelConfig ToConfig()

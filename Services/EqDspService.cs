@@ -78,7 +78,7 @@ public static class EqDspService
     }
 
     /// <summary>
-    /// Generates SVG-like path geometry strings (Stroke line + Fill area) for the SteelSeries Sonar EQ graph canvas.
+    /// Generates SVG-like path geometry strings (Stroke line + Fill area) for the EQ graph canvas.
     /// </summary>
     public static (Points curvePoints, Points fillPoints) ComputeGraphPoints(
         double width,
