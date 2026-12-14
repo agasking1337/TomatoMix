@@ -9,6 +9,8 @@ public class MixerConfig
     public bool RunAtWindowsStartup { get; set; }
     public string? SelectedDeviceId { get; set; }
     public string? SelectedMicDeviceId { get; set; }
+    public string? MirrorDeviceId { get; set; }
+    public bool IsMirrorEnabled { get; set; }
     public double MasterVolume { get; set; } = 1.0;
     public bool MasterMuted { get; set; }
     public string ChatMixTargetChannelId { get; set; } = "game";

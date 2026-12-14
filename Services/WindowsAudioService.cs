@@ -181,6 +181,20 @@ public class WindowsAudioService : IDisposable
         }
     }
 
+    public MMDevice? GetClonedOutputDevice(string? deviceId)
+    {
+        try
+        {
+            return !string.IsNullOrEmpty(deviceId)
+                ? _enumerator.GetDevice(deviceId)
+                : _enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     public List<AudioDeviceInfo> GetOutputDevices()
     {
         var result = new List<AudioDeviceInfo>();

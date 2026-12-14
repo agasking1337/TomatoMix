@@ -18,6 +18,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly ConfigService _configService = new();
     private readonly EqualizerApoService _apoService = new();
     private readonly RealtimeEqAudioEngine _dspEngine = new();
+    private readonly AudioMirrorEngine _mirrorEngine = new();
+    private bool _suppressMirrorSelection;
     private readonly UpdateCheckService _updateCheckService = new();
     private readonly CancellationTokenSource _updateCheckCts = new();
     private readonly DispatcherTimer _meterTimer;
@@ -47,6 +49,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<AudioDeviceInfo> OutputDevices { get; } = new();
     public ObservableCollection<AudioDeviceInfo> InputDevices { get; } = new();
+    public ObservableCollection<AudioDeviceInfo> MirrorDevices { get; } = new();
     public ObservableCollection<ChannelViewModel> Channels { get; } = new();
     public ObservableCollection<EqProfile> AvailableEqProfiles { get; } = new();
     public ObservableCollection<EqBandViewModel> ActiveEqBands { get; } = new();
@@ -84,6 +87,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private bool _isMicMonitoring;
+
+    [ObservableProperty]
+    private AudioDeviceInfo? _selectedMirrorDevice;
+
+    [ObservableProperty]
+    private bool _isMirrorEnabled;
 
     [ObservableProperty]
     private double _masterVolumePercent = 100.0;
@@ -708,6 +717,43 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         SelectedDevice = chosen;
         _audioService.SelectDevice(chosen?.Id);
         _suppressDeviceSelection = false;
+
+        _suppressMirrorSelection = true;
+        MirrorDevices.Clear();
+        foreach (var d in devices) MirrorDevices.Add(d);
+        SelectedMirrorDevice = MirrorDevices.FirstOrDefault(d => d.Id == _config.MirrorDeviceId)
+                               ?? MirrorDevices.FirstOrDefault(d => d.Id != chosen?.Id);
+        IsMirrorEnabled = _config.IsMirrorEnabled;
+        _suppressMirrorSelection = false;
+        RestartMirror();
+    }
+
+    partial void OnSelectedMirrorDeviceChanged(AudioDeviceInfo? value)
+    {
+        if (_suppressMirrorSelection || value == null) return;
+        _config.MirrorDeviceId = value.Id;
+        _configService.Save(_config);
+        RestartMirror();
+    }
+
+    partial void OnIsMirrorEnabledChanged(bool value)
+    {
+        if (_suppressMirrorSelection) return;
+        _config.IsMirrorEnabled = value;
+        _configService.Save(_config);
+        RestartMirror();
+        StatusMessage = value
+            ? (_mirrorEngine.IsRunning ? $"MIRRORING AUDIO TO: {SelectedMirrorDevice?.Name.ToUpperInvariant()}" : "MIRROR FAILED: PICK A DIFFERENT OUTPUT DEVICE")
+            : "AUDIO MIRROR DISABLED";
+    }
+
+    private void RestartMirror()
+    {
+        _mirrorEngine.Stop();
+        if (!IsMirrorEnabled || SelectedDevice == null || SelectedMirrorDevice == null) return;
+        var src = _audioService.GetClonedOutputDevice(SelectedDevice.Id);
+        var dst = _audioService.GetClonedOutputDevice(SelectedMirrorDevice.Id);
+        _mirrorEngine.Start(src, dst);
     }
 
     private void InitializeMicChannel()
@@ -830,6 +876,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _audioService.SelectDevice(value.Id);
         _config.SelectedDeviceId = value.Id;
         _configService.Save(_config);
+        RestartMirror();
 
         _allSessionsByKey.Clear();
         foreach (var ch in Channels)
@@ -2054,6 +2101,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _meterTimer.Stop();
         FlushPersist();
         _dspEngine.Dispose();
+        _mirrorEngine.Dispose();
         _audioService.Dispose();
     }
 }

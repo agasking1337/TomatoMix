@@ -181,6 +181,25 @@
                               Foreground="{DynamicResource TokenText}"
                               FontSize="11"
                               CornerRadius="6" />
+
+                    <ToggleButton IsChecked="{Binding IsMirrorEnabled}"
+                                  Content="MIRROR TO 2ND DEVICE"
+                                  AutomationProperties.Name="Mirror audio to second device"
+                                  ToolTip.Tip="Play everything from the playback hardware on a second output device too"
+                                  HorizontalAlignment="Stretch"
+                                  HorizontalContentAlignment="Center"
+                                  FontSize="10"
+                                  Margin="0,6,0,0" />
+                    <ComboBox ItemsSource="{Binding MirrorDevices}"
+                              SelectedItem="{Binding SelectedMirrorDevice}"
+                              ToolTip.Tip="Second playback device"
+                              AutomationProperties.Name="Mirror playback device"
+                              HorizontalAlignment="Stretch"
+                              Background="{DynamicResource TokenSurface}"
+                              BorderBrush="{DynamicResource TokenBorder}"
+                              Foreground="{DynamicResource TokenText}"
+                              FontSize="11"
+                              CornerRadius="6" />
                 </StackPanel>
             </Border>
 
